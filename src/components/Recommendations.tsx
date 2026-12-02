@@ -11,9 +11,9 @@ function dotStatus(level: Level): ParamStatus {
 }
 
 const PRIORITY_STYLE: Record<Priority, string> = {
-  immediate: "border-rose-400/25 bg-rose-400/10 text-rose-300",
-  recommended: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-  routine: "border-slate-500/25 bg-slate-500/10 text-slate-300",
+  immediate: "border-rose-200 bg-rose-50 text-rose-700",
+  recommended: "border-amber-200 bg-amber-50 text-amber-700",
+  routine: "border-slate-200 bg-slate-50 text-slate-600",
 };
 
 export function Recommendations({
@@ -34,7 +34,7 @@ export function Recommendations({
             Based on your latest sample
           </p>
         </div>
-        <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] text-slate-300">
+        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] text-slate-600">
           Rules-based triage
         </span>
       </div>
@@ -45,7 +45,7 @@ export function Recommendations({
         ))}
       </div>
 
-      <div className="border-t border-white/[0.06] px-5 py-3">
+      <div className="border-t border-slate-200 px-5 py-3">
         <p className="text-[10px] leading-relaxed text-slate-500">
           Guidance is based on physicochemical limits only. Confirm microbiological
           and heavy-metal safety with a laboratory panel before declaring any source
@@ -79,7 +79,7 @@ function SourcePlaybook({
         </span>
       </div>
 
-      <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-400">
+      <p className="mt-1.5 text-[11.5px] leading-relaxed text-slate-600">
         {playbook.summary}
       </p>
 
@@ -87,7 +87,7 @@ function SourcePlaybook({
         {visible.map((treatment) => (
           <li
             key={treatment.id}
-            className="rounded-xl border border-white/[0.05] bg-white/[0.02] px-3 py-2.5"
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"
           >
             <div className="flex items-start justify-between gap-2">
               <p className="text-[12px] font-medium leading-snug">
@@ -102,14 +102,14 @@ function SourcePlaybook({
                 {treatment.priority}
               </span>
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+            <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
               {treatment.detail}
             </p>
             <div className="mt-2 flex flex-wrap gap-1">
               {treatment.targets.map((target) => (
                 <span
                   key={target}
-                  className="rounded-full bg-white/[0.04] px-1.5 py-0.5 text-[9px] text-slate-400"
+                  className="rounded-full border border-slate-200 bg-white px-1.5 py-0.5 text-[9px] text-slate-600"
                 >
                   {target}
                 </span>

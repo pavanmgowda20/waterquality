@@ -200,12 +200,12 @@ export function assessReading(reading: Reading): Assessment {
 export function levelColor(level: Level): string {
   switch (level) {
     case "safe":
-      return "#34d399";
+      return "#10b981";
     case "caution":
-      return "#fbbf24";
+      return "#f59e0b";
     case "unsafe":
-      return "#fb7185";
+      return "#e11d48";
     default:
-      return "#64748b";
+      return "#94a3b8";
   }
 }

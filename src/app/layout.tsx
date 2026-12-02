@@ -4,11 +4,11 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "AquaSentinel · Water Quality Intelligence",
   description:
-    "Live water-quality monitoring for two sensor kits, with safe/unsafe classification, treatment recommendations and an AI assistant.",
+    "Live water-quality monitoring for an IoT sensor kit, with safe/unsafe classification, treatment recommendations and an AI assistant.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#040f18",
+  themeColor: "#f7fbfe",
 };
 
 export default function RootLayout({

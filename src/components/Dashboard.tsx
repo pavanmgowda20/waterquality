@@ -59,7 +59,7 @@ export default function Dashboard() {
     <div className="mx-auto max-w-[1560px] px-4 pb-8 pt-5 sm:px-6 lg:px-8">
       <header className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-aqua/25 to-sky-500/10 text-aqua ring-1 ring-aqua/25">
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-sky-100 to-white text-aqua ring-1 ring-sky-200">
             <DropIcon />
           </div>
           <div>
@@ -75,7 +75,7 @@ export default function Dashboard() {
         <div className="flex items-center gap-3">
           <div className="hidden text-right sm:block">
             <p className="label">Last sample</p>
-            <p className="text-[11px] text-slate-300">
+            <p className="text-[11px] text-slate-600">
               {latestTimestamp
                 ? `${timeAgo(latestTimestamp, now)} · ${clockTime(latestTimestamp)}`
                 : "—"}
@@ -87,7 +87,7 @@ export default function Dashboard() {
             onClick={refresh}
             aria-label="Refresh data"
             title="Refresh data"
-            className="grid h-8 w-8 place-items-center rounded-lg border border-white/10 bg-white/[0.03] text-slate-300 transition-all hover:border-white/20 hover:text-white active:rotate-180"
+            className="grid h-8 w-8 place-items-center rounded-lg border border-slate-200 bg-white text-slate-500 transition-all hover:border-slate-300 hover:text-slate-900 active:rotate-180"
           >
             <RefreshIcon />
           </button>
@@ -99,15 +99,15 @@ export default function Dashboard() {
       {error ? (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-3 rounded-xl border border-rose-400/25 bg-rose-500/[0.07] px-4 py-3"
+          className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3"
         >
-          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
-          <div className="text-[12px] leading-relaxed text-rose-100/90">
+          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+          <div className="text-[12px] leading-relaxed text-rose-700">
             <strong className="font-semibold">Supabase error.</strong> {error}
             <button
               type="button"
               onClick={refresh}
-              className="ml-2 underline decoration-rose-300/40 underline-offset-2 hover:text-white"
+              className="ml-2 underline decoration-rose-300 underline-offset-2 hover:text-rose-900"
             >
               Retry
             </button>
@@ -118,10 +118,10 @@ export default function Dashboard() {
       {unsafe.length > 0 ? (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-3 rounded-xl border border-rose-400/25 bg-rose-500/[0.07] px-4 py-3"
+          className="mb-5 flex items-start gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3"
         >
-          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
-          <div className="text-[12px] leading-relaxed text-rose-100/90">
+          <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
+          <div className="text-[12px] leading-relaxed text-rose-700">
             <strong className="font-semibold">Your water</strong> is outside
             permissible drinking-water limits right now. Review the treatment plan
             before use.
@@ -132,7 +132,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr]">
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           {snapshots.length ? (
-            <div className="max-w-3xl">
+            <div className="max-w-4xl">
               {snapshots.map((snapshot) => (
                 <SourceCard
                   key={snapshot.source.id}
@@ -168,7 +168,7 @@ export default function Dashboard() {
         ) : null}
       </div>
 
-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.06] pt-4 text-[10px] text-slate-500">
+      <footer className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 pt-4 text-[10px] text-slate-500">
         <p>
           Limits: BIS 10500:2012 desirable / permissible · WHO GDWQ. Physicochemical
           sensors only — pathogens and heavy metals need lab testing.
@@ -192,28 +192,28 @@ function ConnectionBadge({
   const map: Record<ConnectionStatus, { label: string; classes: string; dot: string }> = {
     live: {
       label: "Live",
-      classes: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-      dot: "bg-emerald-400 animate-pulse",
+      classes: "border-emerald-200 bg-emerald-50 text-emerald-700",
+      dot: "bg-emerald-500 animate-pulse",
     },
     demo: {
       label: "Demo data",
-      classes: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-      dot: "bg-amber-400",
+      classes: "border-amber-200 bg-amber-50 text-amber-700",
+      dot: "bg-amber-500",
     },
     connecting: {
       label: "Connecting",
-      classes: "border-slate-500/30 bg-slate-500/10 text-slate-300",
+      classes: "border-slate-200 bg-slate-50 text-slate-600",
       dot: "bg-slate-400 animate-pulse",
     },
     empty: {
       label: "No readings",
-      classes: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-      dot: "bg-amber-400",
+      classes: "border-amber-200 bg-amber-50 text-amber-700",
+      dot: "bg-amber-500",
     },
     error: {
       label: "Error",
-      classes: "border-rose-400/25 bg-rose-400/10 text-rose-300",
-      dot: "bg-rose-400",
+      classes: "border-rose-200 bg-rose-50 text-rose-700",
+      dot: "bg-rose-500",
     },
   };
   const style = map[resolved];
@@ -233,8 +233,8 @@ function ConnectionBadge({
 
 function DemoBanner() {
   return (
-    <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-400/20 bg-amber-400/[0.06] px-4 py-2.5 text-[11.5px] leading-relaxed text-amber-100/90">
-      <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+    <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-[11.5px] leading-relaxed text-amber-800">
+      <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
       <p>
         <strong className="font-semibold">Demo mode.</strong> These readings are
         simulated in your browser so the UI can be reviewed. Add{" "}
@@ -248,18 +248,18 @@ function DemoBanner() {
 
 function SkeletonCards() {
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-4xl">
       <div className="panel animate-pulse p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-2">
-            <div className="h-3 w-28 rounded bg-white/10" />
-            <div className="h-3 w-52 rounded bg-white/5" />
+            <div className="h-3 w-28 rounded bg-slate-200/80" />
+            <div className="h-3 w-52 rounded bg-slate-100" />
           </div>
-          <div className="h-[74px] w-[74px] rounded-full bg-white/5" />
+          <div className="h-[74px] w-[74px] rounded-full bg-slate-100" />
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[0, 1, 2, 3].map((tile) => (
-            <div key={tile} className="h-[74px] rounded-xl bg-white/[0.03]" />
+            <div key={tile} className="h-[104px] rounded-xl bg-slate-100" />
           ))}
         </div>
       </div>
@@ -272,7 +272,7 @@ function ErrorPanel({ message, onRetry }: { message: string | null; onRetry: () 
     <section className="panel p-8">
       <p className="label">Connection problem</p>
       <h2 className="mt-2 text-lg font-semibold">Could not load readings</h2>
-      <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-slate-400">
+      <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-slate-600">
         {message ?? "The request to Supabase failed."} Check the project URL, the anon
         key, and that the <code className="font-mono text-[11px]">readings</code> table
         exists.
@@ -280,7 +280,7 @@ function ErrorPanel({ message, onRetry }: { message: string | null; onRetry: () 
       <button
         type="button"
         onClick={onRetry}
-        className="mt-4 rounded-lg border border-aqua/25 bg-aqua/[0.08] px-3.5 py-1.5 text-[12px] font-medium text-aqua transition-colors hover:bg-aqua/[0.14]"
+        className="mt-4 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-[12px] font-medium text-aqua transition-colors hover:bg-sky-100"
       >
         Try again
       </button>
@@ -303,11 +303,11 @@ function EmptyPanel() {
           <h2 className="mt-2 text-xl font-semibold tracking-tight">
             Supabase is connected — no readings yet
           </h2>
-          <p className="mt-2 text-[13px] leading-relaxed text-slate-400">
-            Your dashboard is pointed at the database, but the kits have not posted
+          <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
+            Your dashboard is pointed at the database, but the kit has not posted
             anything. Three steps to get the first sample on screen.
           </p>
-          <ol className="mt-4 space-y-2.5 text-[12.5px] leading-relaxed text-slate-300">
+          <ol className="mt-4 space-y-2.5 text-[12.5px] leading-relaxed text-slate-700">
             <li>
               <span className="mr-2 font-mono text-[11px] text-aqua">01</span>
               Run <code className="font-mono text-[11px]">supabase/schema.sql</code> in
@@ -327,7 +327,7 @@ function EmptyPanel() {
           </ol>
         </div>
         <div className="min-w-0">
-          <pre className="h-full overflow-x-auto rounded-xl border border-white/[0.07] bg-black/40 p-4 font-mono text-[10.5px] leading-relaxed text-slate-300">
+          <pre className="h-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-[10.5px] leading-relaxed text-slate-700">
             {curl}
           </pre>
         </div>

@@ -3,22 +3,22 @@ import type { Level, ParamStatus } from "@/lib/water/assess";
 
 const LEVEL_STYLE: Record<Level, { pill: string; dot: string; label: string }> = {
   safe: {
-    pill: "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
-    dot: "bg-emerald-400",
+    pill: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    dot: "bg-emerald-500",
     label: "Within limits",
   },
   caution: {
-    pill: "border-amber-400/25 bg-amber-400/10 text-amber-300",
-    dot: "bg-amber-400",
+    pill: "border-amber-200 bg-amber-50 text-amber-700",
+    dot: "bg-amber-500",
     label: "Caution",
   },
   unsafe: {
-    pill: "border-rose-400/25 bg-rose-400/10 text-rose-300",
-    dot: "bg-rose-400",
+    pill: "border-rose-200 bg-rose-50 text-rose-700",
+    dot: "bg-rose-500",
     label: "Unsafe",
   },
   unknown: {
-    pill: "border-slate-500/30 bg-slate-500/10 text-slate-300",
+    pill: "border-slate-200 bg-slate-50 text-slate-600",
     dot: "bg-slate-400",
     label: "No data",
   },
@@ -47,11 +47,11 @@ export function StatusPill({ level, className }: { level: Level; className?: str
 }
 
 const DOT_STYLE: Record<ParamStatus, string> = {
-  good: "bg-aqua",
-  caution: "bg-amber-400",
-  unsafe: "bg-rose-400",
+  good: "bg-sky-500",
+  caution: "bg-amber-500",
+  unsafe: "bg-rose-500",
   advisory: "bg-sky-400",
-  unknown: "bg-slate-500",
+  unknown: "bg-slate-400",
 };
 
 export function StatusDot({ status }: { status: ParamStatus }) {
@@ -66,14 +66,14 @@ export function StatusDot({ status }: { status: ParamStatus }) {
 export function statusColor(status: ParamStatus): string {
   switch (status) {
     case "good":
-      return "#35e0c5";
+      return "#0284c7";
     case "caution":
-      return "#fbbf24";
+      return "#f59e0b";
     case "unsafe":
-      return "#fb7185";
+      return "#e11d48";
     case "advisory":
-      return "#38bdf8";
+      return "#0ea5e9";
     default:
-      return "#64748b";
+      return "#94a3b8";
   }
 }

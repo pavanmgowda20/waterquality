@@ -17,7 +17,7 @@ export function ScoreRing({ score, color, level }: ScoreRingProps) {
           cy="32"
           r={radius}
           fill="none"
-          stroke="rgba(255,255,255,0.08)"
+          stroke="rgba(15,23,42,0.08)"
           strokeWidth="4"
         />
         <circle

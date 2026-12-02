@@ -131,8 +131,8 @@ export function ChatPanel({ snapshots, pending, className }: ChatPanelProps) {
 
   return (
     <section className={cn("panel flex min-h-0 flex-col overflow-hidden", className)}>
-      <header className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-3.5">
-        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-aqua/10 text-aqua ring-1 ring-aqua/20">
+      <header className="flex items-center gap-3 border-b border-slate-200 px-4 py-3.5">
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-aqua ring-1 ring-sky-200">
           <BotIcon />
         </div>
         <div className="min-w-0 flex-1">
@@ -142,10 +142,10 @@ export function ChatPanel({ snapshots, pending, className }: ChatPanelProps) {
               className={cn(
                 "shrink-0 rounded-full border px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-wider",
                 engine === "llm"
-                  ? "border-aqua/25 bg-aqua/10 text-aqua"
+                  ? "border-sky-200 bg-sky-50 text-sky-700"
                   : engine === "rules"
-                    ? "border-sky-400/25 bg-sky-400/10 text-sky-300"
-                    : "border-emerald-400/25 bg-emerald-400/10 text-emerald-300",
+                    ? "border-indigo-200 bg-indigo-50 text-indigo-700"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-700",
               )}
             >
               {engine === "llm" ? "AI model" : engine === "rules" ? "Rules" : "Live"}
@@ -182,9 +182,9 @@ export function ChatPanel({ snapshots, pending, className }: ChatPanelProps) {
           event.preventDefault();
           void send(input);
         }}
-        className="border-t border-white/[0.06] p-3"
+        className="border-t border-slate-200 p-3"
       >
-        <div className="flex items-end gap-2 rounded-xl border border-white/10 bg-white/[0.03] p-1.5 transition-colors focus-within:border-aqua/40">
+        <div className="flex items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 p-1.5 transition-colors focus-within:border-sky-400 focus-within:bg-white">
           <textarea
             ref={textareaRef}
             value={input}
@@ -198,13 +198,13 @@ export function ChatPanel({ snapshots, pending, className }: ChatPanelProps) {
               }
             }}
             placeholder="Ask why water was flagged, or what to do…"
-            className="max-h-24 min-h-[34px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[12.5px] leading-relaxed text-ink outline-none placeholder:text-slate-500"
+            className="max-h-24 min-h-[34px] flex-1 resize-none bg-transparent px-2 py-1.5 text-[12.5px] leading-relaxed text-ink outline-none placeholder:text-slate-400"
           />
           <button
             type="submit"
             disabled={!input.trim() || loading}
             aria-label="Send message"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-aqua text-abyss transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-sky-600 text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-30"
           >
             <SendIcon />
           </button>
@@ -228,11 +228,11 @@ function EmptyState({
 }) {
   return (
     <div className="pt-1">
-      <div className="rounded-2xl border border-white/[0.06] bg-white/[0.025] p-4">
+      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
         <p className="text-[13px] font-medium">
           Ask me anything about the current readings.
         </p>
-        <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">
+        <p className="mt-1 text-[11.5px] leading-relaxed text-slate-600">
           I can explain a safe/unsafe classification, break down pH, turbidity and
           TDS, or turn the treatment plan into step-by-step advice.
         </p>
@@ -244,10 +244,10 @@ function EmptyState({
             type="button"
             disabled={disabled}
             onClick={() => onPick(suggestion)}
-            className="flex w-full items-center justify-between gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2 text-left text-[11.5px] text-slate-300 transition-colors hover:border-aqua/25 hover:bg-aqua/[0.06] hover:text-white disabled:opacity-50"
+            className="flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-left text-[11.5px] text-slate-700 transition-colors hover:border-sky-300 hover:bg-sky-50 hover:text-slate-900 disabled:opacity-50"
           >
             <span>{suggestion}</span>
-            <span className="text-aqua/70">→</span>
+            <span className="text-sky-500">→</span>
           </button>
         ))}
       </div>
@@ -263,10 +263,10 @@ function MessageBubble({ message }: { message: Message }) {
         className={cn(
           "mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-semibold",
           isUser
-            ? "bg-white/10 text-slate-200"
+            ? "bg-slate-200 text-slate-700"
             : message.error
-              ? "bg-rose-400/10 text-rose-300 ring-1 ring-rose-400/20"
-              : "bg-aqua/10 text-aqua ring-1 ring-aqua/20",
+              ? "bg-rose-50 text-rose-600 ring-1 ring-rose-200"
+              : "bg-sky-50 text-sky-600 ring-1 ring-sky-200",
         )}
       >
         {isUser ? "You" : message.error ? "!" : <BotIcon small />}
@@ -275,10 +275,10 @@ function MessageBubble({ message }: { message: Message }) {
         className={cn(
           "max-w-[86%] rounded-2xl border px-3.5 py-2.5",
           isUser
-            ? "rounded-tr-sm border-aqua/20 bg-aqua/[0.09]"
+            ? "rounded-tr-sm border-sky-200 bg-sky-50"
             : message.error
-              ? "rounded-tl-sm border-rose-400/20 bg-rose-500/[0.06]"
-              : "rounded-tl-sm border-white/[0.06] bg-white/[0.03]",
+              ? "rounded-tl-sm border-rose-200 bg-rose-50"
+              : "rounded-tl-sm border-slate-200 bg-slate-50",
         )}
       >
         {isUser ? (
@@ -296,10 +296,10 @@ function MessageBubble({ message }: { message: Message }) {
 function TypingBubble() {
   return (
     <div className="flex gap-2.5">
-      <div className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-aqua/10 text-aqua ring-1 ring-aqua/20">
+      <div className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-sky-50 text-sky-600 ring-1 ring-sky-200">
         <BotIcon small />
       </div>
-      <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm border border-white/[0.06] bg-white/[0.03] px-3.5 py-3">
+      <div className="flex items-center gap-1 rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50 px-3.5 py-3">
         {[0, 150, 300].map((delay) => (
           <span
             key={delay}
@@ -325,7 +325,7 @@ function RichText({ text }: { text: string }) {
           <p
             key={index}
             className={cn(
-              "text-[12.5px] leading-relaxed text-slate-200",
+              "text-[12.5px] leading-relaxed text-slate-700",
               (bullet || numbered) && "pl-2.5",
             )}
           >
@@ -343,14 +343,14 @@ function renderInline(text: string) {
   return parts.map((part, index) => {
     if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
       return (
-        <strong key={index} className="font-semibold text-white">
+        <strong key={index} className="font-semibold text-slate-900">
           {part.slice(2, -2)}
         </strong>
       );
     }
     if (part.startsWith("_") && part.endsWith("_") && part.length > 2) {
       return (
-        <em key={index} className="text-slate-400">
+        <em key={index} className="text-slate-500">
           {part.slice(1, -1)}
         </em>
       );

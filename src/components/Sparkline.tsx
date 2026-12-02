@@ -33,7 +33,7 @@ export function Sparkline({
           x2={width - 4}
           y1={height / 2}
           y2={height / 2}
-          stroke="rgba(255,255,255,0.12)"
+          stroke="rgba(15,23,42,0.12)"
           strokeWidth={1.5}
           strokeDasharray="3 3"
         />

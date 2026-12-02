@@ -30,7 +30,7 @@ export function SourceCard({ snapshot, now, onAsk }: SourceCardProps) {
 
   return (
     <article className="panel overflow-hidden">
-      <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
+      <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill level={assessment.level} />
@@ -42,10 +42,10 @@ export function SourceCard({ snapshot, now, onAsk }: SourceCardProps) {
             className={cn(
               "mt-2.5 text-[12.5px] leading-relaxed",
               assessment.level === "unsafe"
-                ? "text-rose-200/90"
+                ? "text-rose-700"
                 : assessment.level === "caution"
-                  ? "text-amber-200/90"
-                  : "text-slate-400",
+                  ? "text-amber-700"
+                  : "text-slate-600",
             )}
           >
             {outOfRange === 0
@@ -60,38 +60,38 @@ export function SourceCard({ snapshot, now, onAsk }: SourceCardProps) {
         />
       </div>
 
-      <div className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 px-5 pb-5 sm:grid-cols-4 sm:px-6">
         {assessment.params.map((param) => (
           <div
             key={param.key}
-            className="rounded-xl border border-white/[0.05] bg-white/[0.015] px-3 py-2.5"
+            className="rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-4 sm:px-5 sm:py-5"
             title={param.note || param.description}
           >
             <div className="flex items-center justify-between gap-2">
               <span className="label">{param.label}</span>
               <StatusDot status={param.status} />
             </div>
-            <div className="mt-1.5 flex items-baseline gap-1">
-              <span className="font-mono text-[19px] font-semibold leading-none tabular-nums">
+            <div className="mt-2.5 flex items-baseline gap-1.5">
+              <span className="font-mono text-[27px] font-semibold leading-none tracking-tight tabular-nums sm:text-[30px]">
                 {param.display}
               </span>
               {param.unit ? (
-                <span className="text-[10px] text-muted">{param.unit}</span>
+                <span className="text-[11px] text-muted">{param.unit}</span>
               ) : null}
             </div>
-            <p className="mt-1.5 truncate text-[9px] text-slate-500">{param.limitText}</p>
+            <p className="mt-2 truncate text-[10px] text-slate-500">{param.limitText}</p>
           </div>
         ))}
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-white/[0.06] px-5 py-3">
+      <div className="flex items-center justify-between gap-3 border-t border-slate-200 px-5 py-3.5 sm:px-6">
         <span className="truncate text-[10px] text-slate-500">
           {history.length} samples · BIS 10500
         </span>
         <button
           type="button"
           onClick={() => onAsk(askQuestion)}
-          className="shrink-0 rounded-full border border-aqua/25 bg-aqua/[0.08] px-3 py-1 text-[11px] font-medium text-aqua transition-colors hover:bg-aqua/[0.14] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua/60"
+          className="shrink-0 rounded-full border border-sky-200 bg-sky-50 px-3.5 py-1.5 text-[11px] font-medium text-aqua transition-colors hover:bg-sky-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-400"
         >
           Ask why →
         </button>
