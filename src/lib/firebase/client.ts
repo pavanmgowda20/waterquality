@@ -30,6 +30,10 @@ export const firebaseConfig = {
 export const FIREBASE_LATEST_PATH =
   process.env.NEXT_PUBLIC_FIREBASE_LATEST_PATH || "waterQuality/latest";
 
+/** Every received sample is appended here so the dashboard keeps a history. */
+export const FIREBASE_HISTORY_PATH =
+  process.env.NEXT_PUBLIC_FIREBASE_HISTORY_PATH || "waterQuality/history";
+
 let app: FirebaseApp | null = null;
 let database: Database | null = null;
 

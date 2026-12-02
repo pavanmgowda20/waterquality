@@ -46,13 +46,18 @@ with the Firebase JS SDK, so every write appears immediately.
      "rules": {
        "waterQuality": {
          ".read": true,
-         ".write": true
+         ".write": true,
+         "history": {
+           ".indexOn": ["measured_at"]
+         }
        }
      }
    }
    ```
 
    Open writes are fine while prototyping — lock them down before publishing.
+   The `history` index keeps the dashboard's last-60 query fast as samples
+   accumulate.
 
 2. The web config is already set as the default in
    [`src/lib/firebase/client.ts`](src/lib/firebase/client.ts). Override any
@@ -76,6 +81,12 @@ with the Firebase JS SDK, so every write appears immediately.
    - `turbidity` is NTU, `tds` is ppm, `temperature` is °C.
    - `timestamp` (ISO string or epoch) is optional; without it the browser
      receive time is used.
+
+   Every sample the dashboard receives is also appended to
+   `waterQuality/history/<key>` and shown in the **Stored readings** table.
+   Because the browser does the saving, keep a dashboard tab open to capture
+   continuously — or have the ESP32 write each sample to `waterQuality/history`
+   as well.
 
 ### Legacy Supabase ingest
 
@@ -247,6 +258,7 @@ src/
   components/
     Dashboard.tsx          # layout, alerts, empty/error states
     SourceCard.tsx         # single compact metrics card
+    ReadingsTable.tsx      # stored-reading history table
     Recommendations.tsx    # treatment playbook
     ChatPanel.tsx          # assistant UI
   lib/

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChatPanel } from "@/components/ChatPanel";
+import { ReadingsTable } from "@/components/ReadingsTable";
 import { Recommendations } from "@/components/Recommendations";
 import { SourceCard } from "@/components/SourceCard";
 import { clockTime, cn, timeAgo } from "@/lib/format";
@@ -132,14 +133,12 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr]">
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           {snapshots.length ? (
-            <div className="max-w-4xl">
+            <div className="max-w-4xl space-y-6">
               {snapshots.map((snapshot) => (
-                <SourceCard
-                  key={snapshot.source.id}
-                  snapshot={snapshot}
-                  now={now}
-                  onAsk={ask}
-                />
+                <div key={snapshot.source.id} className="space-y-6">
+                  <SourceCard snapshot={snapshot} now={now} onAsk={ask} />
+                  <ReadingsTable readings={snapshot.history} />
+                </div>
               ))}
             </div>
           ) : status === "empty" ? (
