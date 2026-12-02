@@ -103,7 +103,7 @@ export default function Dashboard() {
         >
           <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-500" />
           <div className="text-[12px] leading-relaxed text-rose-700">
-            <strong className="font-semibold">Supabase error.</strong> {error}
+            <strong className="font-semibold">Live data error.</strong> {error}
             <button
               type="button"
               onClick={refresh}
@@ -237,10 +237,10 @@ function DemoBanner() {
       <InfoIcon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
       <p>
         <strong className="font-semibold">Demo mode.</strong> These readings are
-        simulated in your browser so the UI can be reviewed. Add{" "}
-        <code className="font-mono text-[10.5px]">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
-        <code className="font-mono text-[10.5px]">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{" "}
-        (see README) to stream live kit data instead.
+        simulated in your browser so the UI can be reviewed. Remove{" "}
+        <code className="font-mono text-[10.5px]">NEXT_PUBLIC_DEMO_MODE</code> (or set
+        it to <code className="font-mono text-[10.5px]">false</code>) to stream the
+        live values from the Firebase Realtime Database instead.
       </p>
     </div>
   );
@@ -273,9 +273,9 @@ function ErrorPanel({ message, onRetry }: { message: string | null; onRetry: () 
       <p className="label">Connection problem</p>
       <h2 className="mt-2 text-lg font-semibold">Could not load readings</h2>
       <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-slate-600">
-        {message ?? "The request to Supabase failed."} Check the project URL, the anon
-        key, and that the <code className="font-mono text-[11px]">readings</code> table
-        exists.
+        {message ?? "The Firebase Realtime Database request failed."} Check the database
+        URL and that the ESP32 is publishing to{" "}
+        <code className="font-mono text-[11px]">waterQuality/latest</code>.
       </p>
       <button
         type="button"
@@ -289,11 +289,12 @@ function ErrorPanel({ message, onRetry }: { message: string | null; onRetry: () 
 }
 
 function EmptyPanel() {
-  const curl = `curl -X POST http://localhost:3000/api/ingest \\
-  -H "Content-Type: application/json" \\
-  -H "x-device-token: $INGEST_TOKEN" \\
-  -d '{"source_id":"source-a","source_name":"Your water",
-       "ph":7.2,"turbidity":0.8,"tds":310,"temperature":24.5}'`;
+  const sample = `{
+  "ph": 7.2,
+  "turbidity": 0.8,
+  "tds": 310,
+  "temperature": 24.5
+}`;
 
   return (
     <section className="panel p-6 sm:p-8">
@@ -301,34 +302,37 @@ function EmptyPanel() {
         <div>
           <p className="label">Waiting for data</p>
           <h2 className="mt-2 text-xl font-semibold tracking-tight">
-            Supabase is connected — no readings yet
+            Firebase is connected — no readings yet
           </h2>
           <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
-            Your dashboard is pointed at the database, but the kit has not posted
-            anything. Three steps to get the first sample on screen.
+            The dashboard is listening to the Realtime Database, but the kit has not
+            published anything yet. Three steps to get the first sample on screen.
           </p>
           <ol className="mt-4 space-y-2.5 text-[12.5px] leading-relaxed text-slate-700">
             <li>
               <span className="mr-2 font-mono text-[11px] text-aqua">01</span>
-              Run <code className="font-mono text-[11px]">supabase/schema.sql</code> in
-              the Supabase SQL editor.
+              Power the ESP32 and confirm it joins Wi-Fi.
             </li>
             <li>
               <span className="mr-2 font-mono text-[11px] text-aqua">02</span>
-              Set <code className="font-mono text-[11px]">SUPABASE_SERVICE_ROLE_KEY</code>{" "}
-              and <code className="font-mono text-[11px]">INGEST_TOKEN</code> in{" "}
-              <code className="font-mono text-[11px]">.env.local</code>.
+              Let it write a JSON object to{" "}
+              <code className="font-mono text-[11px]">waterQuality/latest</code> with
+              <code className="ml-1 font-mono text-[11px]">ph</code> (or{" "}
+              <code className="font-mono text-[11px]">phVoltage</code>),{" "}
+              <code className="font-mono text-[11px]">turbidity</code>,{" "}
+              <code className="font-mono text-[11px]">tds</code> and{" "}
+              <code className="font-mono text-[11px]">temperature</code>.
             </li>
             <li>
               <span className="mr-2 font-mono text-[11px] text-aqua">03</span>
-              POST one reading from the kit (or the curl below) and it will appear via
-              realtime.
+              Keep the database rules readable for the web client; the dashboard
+              updates automatically on every write.
             </li>
           </ol>
         </div>
         <div className="min-w-0">
           <pre className="h-full overflow-x-auto rounded-xl border border-slate-200 bg-slate-50 p-4 font-mono text-[10.5px] leading-relaxed text-slate-700">
-            {curl}
+            {sample}
           </pre>
         </div>
       </div>

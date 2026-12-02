@@ -5,7 +5,7 @@ safe/caution/unsafe classification, a treatment playbook, and a chatbot that
 explains every verdict.
 
 - **Dashboard** — pH, turbidity, TDS and temperature from your kit, with live
-  updates over Supabase Realtime and a quality score.
+  updates over Firebase Realtime Database and a quality score.
 - **Classification** — per-parameter checks against BIS 10500:2012
   desirable/permissible limits (WHO GDWQ as a secondary reference).
 - **Treatment plan** — prioritized, parameter-linked recommendations
@@ -14,8 +14,8 @@ explains every verdict.
   OpenAI-compatible model, and falls back to a local rules engine when no API
   key is set.
 
-> The demo runs in your browser with simulated readings until you add Supabase
-> credentials. Real hardware posts to `POST /api/ingest`.
+> The dashboard connects to Firebase out of the box. Set
+> `NEXT_PUBLIC_DEMO_MODE=true` if you want simulated readings instead.
 
 ---
 
@@ -26,53 +26,66 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:3000>. With no env vars the app starts in **demo mode**:
-one simulated source updates every 5 seconds so you can review the UI,
-classifier, treatment plan and chat.
+Open <http://localhost:3000>. The app subscribes to the ESP32's Firebase
+Realtime Database and renders each new sample as it arrives. Set
+`NEXT_PUBLIC_DEMO_MODE=true` to use one simulated source instead.
 
 ---
 
-## Connect Supabase (live data)
+## Live data from Firebase
 
-1. Create a project at [supabase.com](https://supabase.com).
-2. Open **SQL Editor** and run the whole of [`supabase/schema.sql`](supabase/schema.sql).
-   It creates `sources`, `readings`, indexes, RLS read policies, the realtime
-   publication, and a `latest_readings` view.
-3. Copy `.env.example` to `.env.local` and fill in:
+The ESP32 publishes one JSON object to the Realtime Database at
+`waterQuality/latest` in the `esp32-iot-ce372` project. The dashboard listens
+with the Firebase JS SDK, so every write appears immediately.
 
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
-   SUPABASE_SERVICE_ROLE_KEY=eyJ...        # server only — never expose
-   INGEST_TOKEN=<a long random string>
+1. In the Firebase console open **Realtime Database → Rules** and keep reads
+   open for the dashboard:
+
+   ```json
+   {
+     "rules": {
+       "waterQuality": {
+         ".read": true,
+         ".write": true
+       }
+     }
+   }
    ```
 
-   The service-role key is under **Project Settings → API**. Keep it out of
-   client code and out of git (`.env.local` is already ignored).
+   Open writes are fine while prototyping — lock them down before publishing.
 
-4. Restart `npm run dev`. The header should switch from **Demo data** to
-   **Live**. If it shows **No readings**, seed a batch:
+2. The web config is already set as the default in
+   [`src/lib/firebase/client.ts`](src/lib/firebase/client.ts). Override any
+   value with `NEXT_PUBLIC_FIREBASE_*` variables in `.env.local` if needed.
 
-   ```bash
-   npm run seed
+3. The expected payload:
+
+   ```json
+   {
+     "phVoltage": 2.51,
+     "turbidity": 0.8,
+     "tds": 310,
+     "temperature": 24.5,
+     "uptimeMs": 123456
+   }
    ```
 
-5. Send a test reading:
+   - `ph` is used when present; otherwise `phVoltage` is converted using
+     `NEXT_PUBLIC_PH_NEUTRAL_VOLTAGE` (the voltage at pH 7) and
+     `NEXT_PUBLIC_PH_VOLTS_PER_PH`.
+   - `turbidity` is NTU, `tds` is ppm, `temperature` is °C.
+   - `timestamp` (ISO string or epoch) is optional; without it the browser
+     receive time is used.
 
-   ```bash
-   curl -X POST http://localhost:3000/api/ingest \
-     -H "Content-Type: application/json" \
-     -H "x-device-token: $INGEST_TOKEN" \
-     -d '{"source_id":"source-a","source_name":"Your water",
-          "ph":7.2,"turbidity":0.8,"tds":310,"temperature":24.5}'
-   ```
+### Legacy Supabase ingest
 
-   The card updates instantly through Realtime. `npm run seed` is optional and
-   only appends rows.
+`/api/ingest` and `npm run seed` still write to Supabase when configured, but
+the dashboard no longer reads from Supabase. The payload contract below applies
+only to that optional endpoint.
 
 ---
 
-## Device payload contract
+## Device payload contract (Supabase ingest only)
 
 `POST /api/ingest`
 
@@ -190,8 +203,7 @@ its `Assessment` output shape and swap the internals:
 
 1. **Label** samples using lab results (potable / not potable) or the
    rule-based label as weak supervision, then review a subset manually.
-2. **Export** with `select * from readings order by measured_at` (CSV from the
-   Supabase table editor).
+2. **Export** the readings from whichever database you use (CSV or JSON dump).
 3. **Train** a gradient-boosted classifier (XGBoost / LightGBM) or a small
    neural net on the four channels plus rolling means/std and time-of-day.
    Handle class imbalance and validate on a held-out *time* window, not a random
@@ -239,7 +251,8 @@ src/
     ChatPanel.tsx          # assistant UI
   lib/
     demo.ts                # browser simulator for demo mode
-    useReadings.ts         # Supabase fetch + realtime + polling fallback
+    firebase/client.ts     # Firebase app + Realtime Database connection
+    useReadings.ts         # Firebase realtime subscription (demo fallback)
     water/
       standards.ts         # limits and parameter metadata
       assess.ts            # classification + reasons + score
@@ -254,22 +267,24 @@ scripts/seed.mjs
 
 ## Security notes
 
-- The dashboard only needs the **anon key** and only reads; RLS allows select
-  on `sources` and `readings`.
-- Writes go through `/api/ingest` with the **service-role key** and a shared
-  `INGEST_TOKEN`. The token is compared server-side; rotate it if a kit is lost.
-- The API routes are unauthenticated beyond the token and have no rate limiting.
-  Before a public launch, add rate limiting (Upstash Redis or a Postgres
-  counter), per-device tokens, and a retention policy for old readings.
-- `NEXT_PUBLIC_*` variables are public by definition. Never put the service-role
-  key in one.
+- The Firebase web config (`apiKey`, `databaseURL`, …) is public by design; it
+  identifies the project but does not grant access. Access is controlled by the
+  Realtime Database rules.
+- The rules quoted above allow public read and write while prototyping. Before
+  a public launch, restrict writes to an authenticated device or move ingestion
+  behind a token-protected server endpoint, and limit reads to your app.
+- `/api/ingest` (legacy Supabase path) uses the service-role key plus
+  `INGEST_TOKEN` and has no rate limiting. Rotate the token if a kit is lost.
+- `NEXT_PUBLIC_*` variables are public by definition. Never put the
+  service-role key in one.
 
 ---
 
 ## Deploy
 
 1. Push to GitHub and import the repo into Vercel.
-2. Add the five environment variables from `.env.example`.
+2. Add the Firebase environment variables from `.env.example` (the defaults
+   already point at `esp32-iot-ce372`).
 3. Deploy, then point the ESP32 `ENDPOINT` at
    `https://<project>.vercel.app/api/ingest`.
 4. Optionally schedule a nightly job to aggregate old readings and keep the

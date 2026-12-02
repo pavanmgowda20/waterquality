@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { onValue, ref } from "firebase/database";
+import { FIREBASE_LATEST_PATH, getFirebaseDatabase } from "./firebase/client";
 import { DEMO_INTERVAL_MS, DEMO_SOURCES, advanceDemo, seedDemoData } from "./demo";
-import { getSupabase, isDemoMode } from "./supabase/client";
 import type { Reading, Source } from "./types";
 
 export type ConnectionStatus = "connecting" | "live" | "demo" | "error" | "empty";
@@ -17,6 +18,81 @@ export interface ReadingsResult {
 }
 
 const MAX_POINTS = 60;
+const SOURCE_ID = "firebase-kit";
+const SOURCE: Source = { id: SOURCE_ID, name: "Your water" };
+const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+
+/** Two-point pH calibration. Override with env vars after calibrating the probe. */
+const PH_NEUTRAL_VOLTAGE = Number(process.env.NEXT_PUBLIC_PH_NEUTRAL_VOLTAGE ?? 2.5);
+const PH_VOLTS_PER_PH = Number(process.env.NEXT_PUBLIC_PH_VOLTS_PER_PH ?? 0.18);
+
+type FirebaseLatest = Record<string, unknown>;
+
+function num(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) ? value : null;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function voltageToPh(voltage: number | null): number | null {
+  if (voltage === null || !PH_VOLTS_PER_PH) return null;
+  return clamp(7 + (PH_NEUTRAL_VOLTAGE - voltage) / PH_VOLTS_PER_PH, 0, 14);
+}
+
+function measuredAtFrom(payload: FirebaseLatest): string {
+  const raw = payload.timestamp ?? payload.measured_at ?? payload.updatedAt;
+  if (typeof raw === "string") {
+    const parsed = Date.parse(raw);
+    if (!Number.isNaN(parsed)) return new Date(parsed).toISOString();
+  }
+  if (typeof raw === "number" && Number.isFinite(raw)) {
+    // Accept both epoch milliseconds and epoch seconds.
+    const ms = raw > 1e12 ? raw : raw * 1000;
+    return new Date(ms).toISOString();
+  }
+  return new Date().toISOString();
+}
+
+/**
+ * The ESP32 publishes a single object at /waterQuality/latest. Field names can
+ * vary between sketches, so read the common aliases:
+ *   pH: ph | pH | phVoltage (converted with the calibration above)
+ *   turbidity: ntu | turbidityNtu | turbidity
+ *   TDS: tdsPpm | tds
+ *   temperature: temperature | temp
+ */
+function readingFromPayload(payload: unknown): Reading | null {
+  if (!payload || typeof payload !== "object") return null;
+  const data = payload as FirebaseLatest;
+
+  const ph = num(data.ph) ?? num(data.pH) ?? voltageToPh(num(data.phVoltage));
+  const turbidity =
+    num(data.turbidityNtu) ?? num(data.ntu) ?? num(data.turbidity);
+  const tds = num(data.tdsPpm) ?? num(data.tds);
+  const temperature = num(data.temperature) ?? num(data.temp);
+
+  if ([ph, turbidity, tds, temperature].every((value) => value === null)) {
+    return null;
+  }
+
+  const measuredAt = measuredAtFrom(data);
+  return {
+    id: `firebase-${num(data.uptimeMs) ?? "na"}-${measuredAt}`,
+    source_id: SOURCE_ID,
+    ph,
+    turbidity,
+    tds,
+    temperature,
+    measured_at: measuredAt,
+  };
+}
 
 export function useReadings(): ReadingsResult {
   const [sources, setSources] = useState<Source[]>([]);
@@ -24,10 +100,11 @@ export function useReadings(): ReadingsResult {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  const tickRef = useRef(0);
+  const [tick, setTick] = useState(0);
 
-  const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
+  const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
 
+  // Demo simulation (NEXT_PUBLIC_DEMO_MODE=true).
   useEffect(() => {
     if (!isDemoMode) return;
 
@@ -35,91 +112,59 @@ export function useReadings(): ReadingsResult {
     setHistory(seedDemoData());
     setStatus("demo");
 
-    const timer = setInterval(() => {
-      tickRef.current += 1;
-      setHistory((prev) => advanceDemo(prev, tickRef.current));
-    }, DEMO_INTERVAL_MS);
-
+    const timer = setInterval(() => setTick((value) => value + 1), DEMO_INTERVAL_MS);
     return () => clearInterval(timer);
   }, []);
 
   useEffect(() => {
+    if (!isDemoMode || tick === 0) return;
+    setHistory((previous) => advanceDemo(previous, tick));
+  }, [tick]);
+
+  // Live data from the ESP32 via Firebase Realtime Database.
+  useEffect(() => {
     if (isDemoMode) return;
 
     let cancelled = false;
-    const supabase = getSupabase();
+    const database = getFirebaseDatabase();
 
-    async function load(silent: boolean) {
-      if (!silent) setStatus((current) => (current === "live" ? current : "connecting"));
+    setSources([SOURCE]);
+    setStatus("connecting");
+    setError(null);
 
-      const [sourcesResult, readingsResult] = await Promise.all([
-        supabase.from("sources").select("*"),
-        supabase
-          .from("readings")
-          .select("*")
-          .order("measured_at", { ascending: false })
-          .limit(400),
-      ]);
+    const unsubscribe = onValue(
+      ref(database, FIREBASE_LATEST_PATH),
+      (snapshot) => {
+        if (cancelled) return;
+        const reading = readingFromPayload(snapshot.val());
 
-      if (cancelled) return;
+        if (!reading) {
+          setStatus("empty");
+          return;
+        }
 
-      if (readingsResult.error) {
-        setError(readingsResult.error.message);
+        setHistory((previous) => {
+          const series = previous[SOURCE_ID] ?? [];
+          const last = series[series.length - 1];
+          if (last && last.id === reading.id) return previous;
+          return {
+            ...previous,
+            [SOURCE_ID]: [...series, reading].slice(-MAX_POINTS),
+          };
+        });
+        setError(null);
+        setStatus("live");
+      },
+      (subscriptionError) => {
+        if (cancelled) return;
+        setError(subscriptionError.message);
         setStatus("error");
-        return;
-      }
-
-      const grouped: Record<string, Reading[]> = {};
-      for (const row of (readingsResult.data ?? []) as Reading[]) {
-        if (!grouped[row.source_id]) grouped[row.source_id] = [];
-        // Rows arrive newest-first; unshift keeps each series in time order.
-        grouped[row.source_id].unshift(row);
-      }
-      for (const key of Object.keys(grouped)) {
-        grouped[key] = grouped[key].slice(-MAX_POINTS);
-      }
-
-      let nextSources = (sourcesResult.data ?? []) as Source[];
-      if (!nextSources.length) {
-        nextSources = Object.keys(grouped).map((id) => ({ id, name: id }));
-      }
-
-      setSources(nextSources);
-      setHistory(grouped);
-      setError(null);
-      setStatus(Object.keys(grouped).length ? "live" : "empty");
-    }
-
-    void load(false);
-
-    const channel = supabase
-      .channel("readings-live")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "readings" },
-        (payload) => {
-          const row = payload.new as Reading;
-          setSources((prev) =>
-            prev.some((source) => source.id === row.source_id)
-              ? prev
-              : [...prev, { id: row.source_id, name: row.source_id }],
-          );
-          setHistory((prev) => ({
-            ...prev,
-            [row.source_id]: [...(prev[row.source_id] ?? []), row].slice(-MAX_POINTS),
-          }));
-          setStatus("live");
-        },
-      )
-      .subscribe();
-
-    // Realtime can drop on flaky links; this catches up without a page reload.
-    const poll = setInterval(() => void load(true), 20_000);
+      },
+    );
 
     return () => {
       cancelled = true;
-      clearInterval(poll);
-      void supabase.removeChannel(channel);
+      unsubscribe();
     };
   }, [refreshKey]);
 
