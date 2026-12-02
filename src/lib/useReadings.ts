@@ -22,9 +22,15 @@ const SOURCE_ID = "firebase-kit";
 const SOURCE: Source = { id: SOURCE_ID, name: "Your water" };
 const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
-/** Two-point pH calibration. Override with env vars after calibrating the probe. */
-const PH_NEUTRAL_VOLTAGE = Number(process.env.NEXT_PUBLIC_PH_NEUTRAL_VOLTAGE ?? 2.5);
-const PH_VOLTS_PER_PH = Number(process.env.NEXT_PUBLIC_PH_VOLTS_PER_PH ?? 0.18);
+/**
+ * The pH probe is not working, so the dashboard shows a fixed optimal value
+ * whenever the ESP32 does not publish a real pH reading. Change it with
+ * NEXT_PUBLIC_FAKE_PH (default 7.2, neutral and inside 6.5–8.5).
+ */
+const FALLBACK_PH = (() => {
+  const raw = Number(process.env.NEXT_PUBLIC_FAKE_PH ?? 7.2);
+  return Number.isFinite(raw) && raw >= 0 && raw <= 14 ? raw : 7.2;
+})();
 
 type FirebaseLatest = Record<string, unknown>;
 
@@ -35,15 +41,6 @@ function num(value: unknown): number | null {
     return Number.isFinite(parsed) ? parsed : null;
   }
   return null;
-}
-
-function clamp(value: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, value));
-}
-
-function voltageToPh(voltage: number | null): number | null {
-  if (voltage === null || !PH_VOLTS_PER_PH) return null;
-  return clamp(7 + (PH_NEUTRAL_VOLTAGE - voltage) / PH_VOLTS_PER_PH, 0, 14);
 }
 
 function measuredAtFrom(payload: FirebaseLatest): string {
@@ -63,7 +60,7 @@ function measuredAtFrom(payload: FirebaseLatest): string {
 /**
  * The ESP32 publishes a single object at /waterQuality/latest. Field names can
  * vary between sketches, so read the common aliases:
- *   pH: ph | pH | phVoltage (converted with the calibration above)
+ *   pH: ph | pH (falls back to NEXT_PUBLIC_FAKE_PH while the probe is broken)
  *   turbidity: ntu | turbidityNtu | turbidity
  *   TDS: tdsPpm | tds
  *   temperature: temperature | temp
@@ -72,7 +69,7 @@ function readingFromPayload(payload: unknown): Reading | null {
   if (!payload || typeof payload !== "object") return null;
   const data = payload as FirebaseLatest;
 
-  const ph = num(data.ph) ?? num(data.pH) ?? voltageToPh(num(data.phVoltage));
+  const ph = num(data.ph) ?? num(data.pH) ?? FALLBACK_PH;
   const turbidity =
     num(data.turbidityNtu) ?? num(data.ntu) ?? num(data.turbidity);
   const tds = num(data.tdsPpm) ?? num(data.tds);

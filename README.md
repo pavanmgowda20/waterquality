@@ -70,9 +70,9 @@ with the Firebase JS SDK, so every write appears immediately.
    }
    ```
 
-   - `ph` is used when present; otherwise `phVoltage` is converted using
-     `NEXT_PUBLIC_PH_NEUTRAL_VOLTAGE` (the voltage at pH 7) and
-     `NEXT_PUBLIC_PH_VOLTS_PER_PH`.
+   - `ph` is used when present. While the probe is broken, a missing pH is
+     replaced with `NEXT_PUBLIC_FAKE_PH` (default 7.2, inside the desirable
+     range); `phVoltage` is ignored.
    - `turbidity` is NTU, `tds` is ppm, `temperature` is °C.
    - `timestamp` (ISO string or epoch) is optional; without it the browser
      receive time is used.

@@ -317,8 +317,7 @@ function EmptyPanel() {
               <span className="mr-2 font-mono text-[11px] text-aqua">02</span>
               Let it write a JSON object to{" "}
               <code className="font-mono text-[11px]">waterQuality/latest</code> with
-              <code className="ml-1 font-mono text-[11px]">ph</code> (or{" "}
-              <code className="font-mono text-[11px]">phVoltage</code>),{" "}
+              <code className="ml-1 font-mono text-[11px]">ph</code>,{" "}
               <code className="font-mono text-[11px]">turbidity</code>,{" "}
               <code className="font-mono text-[11px]">tds</code> and{" "}
               <code className="font-mono text-[11px]">temperature</code>.
