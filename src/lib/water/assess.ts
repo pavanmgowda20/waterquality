@@ -122,9 +122,9 @@ function reasonFor(
 
   if (key === "tds") {
     if (status === "caution") {
-      return `TDS ${v} mg/L is above the 500 mg/L desirable limit but within the 2,000 mg/L permissible limit. Expect a mineral or salty taste; check for salinity ingress.`;
+      return `TDS ${v} ppm is above the 500 ppm desirable limit but within the 2,000 ppm permissible limit. Expect a mineral or salty taste; check for salinity ingress.`;
     }
-    return `TDS ${v} mg/L is above the 2,000 mg/L permissible limit. The water is not suitable for drinking without reverse osmosis or an alternate low-TDS source.`;
+    return `TDS ${v} ppm is above the 2,000 ppm permissible limit. The water is not suitable for drinking without reverse osmosis or an alternate low-TDS source.`;
   }
 
   return value > p.acceptable[1]

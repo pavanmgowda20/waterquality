@@ -100,7 +100,7 @@ Body:
   created or updated.
 - At least one of `ph`, `turbidity`, `tds`, `temperature` is required.
 - `measured_at` is optional; the server time is used when omitted.
-- Values are range-checked (pH 0–14, turbidity 0–4000 NTU, TDS 0–50000 mg/L,
+- Values are range-checked (pH 0–14, turbidity 0–4000 NTU, TDS 0–50000 ppm,
   temperature −10–80 °C). Bad payloads return `400`/`422`.
 
 A `GET /api/ingest` returns the same contract as JSON for quick debugging.
@@ -166,7 +166,7 @@ Each reading is checked against a desirable range and a permissible range:
 | --- | --- | --- | --- |
 | pH | 6.5 – 8.5 | 6.0 – 9.2 (operational) | BIS allows no relaxation for pH; the outer band is our caution threshold, not a legal limit |
 | Turbidity | ≤ 1 NTU | ≤ 5 NTU | Above 1 NTU, disinfection efficiency drops |
-| TDS | ≤ 500 mg/L | ≤ 2,000 mg/L | Taste / salinity indicator |
+| TDS | ≤ 500 ppm | ≤ 2,000 ppm | Taste / salinity indicator |
 | Temperature | 10 – 30 °C | 5 – 35 °C | Advisory only — never makes water unsafe on its own |
 
 - **safe** — every measured parameter is inside its desirable range.

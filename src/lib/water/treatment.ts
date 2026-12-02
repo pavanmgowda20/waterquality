@@ -96,18 +96,18 @@ export function recommendTreatments(assessment: Assessment): Playbook {
       id: "ro-required",
       title: "Reverse osmosis with pre-treatment",
       detail:
-        "Above 2,000 mg/L, RO is required. Add sediment and carbon pre-filters plus a softener or antiscalant to protect the membrane. Blend permeate with low-TDS water if the taste is too flat.",
+        "Above 2,000 ppm, RO is required. Add sediment and carbon pre-filters plus a softener or antiscalant to protect the membrane. Blend permeate with low-TDS water if the taste is too flat.",
       priority: "immediate",
       targets: ["High TDS"],
       effect:
-        "Removes most dissolved salts and brings TDS toward the 500 mg/L desirable limit.",
+        "Removes most dissolved salts and brings TDS toward the 500 ppm desirable limit.",
     });
   } else if (tds && tds.status === "caution") {
     treatments.push({
       id: "ro-optional",
       title: "Point-of-use RO if taste matters",
       detail:
-        "At 500–2,000 mg/L RO is not always mandatory, but a point-of-use RO unit removes most dissolved salts. Blend permeate to keep TDS around 150–300 mg/L.",
+        "At 500–2,000 ppm RO is not always mandatory, but a point-of-use RO unit removes most dissolved salts. Blend permeate to keep TDS around 150–300 ppm.",
       priority: "recommended",
       targets: ["TDS"],
       effect:

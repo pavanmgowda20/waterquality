@@ -53,11 +53,11 @@ export const PARAMETERS: Record<
   tds: {
     label: "TDS",
     short: "TDS",
-    unit: "mg/L",
+    unit: "ppm",
     decimals: 0,
     acceptable: [0, 500],
     permissible: [0, 2000],
-    limitText: "≤ 500 mg/L (max 2000)",
+    limitText: "≤ 500 ppm (max 2000)",
     description:
       "Total dissolved solids — salts, minerals and metals. High TDS affects taste and can indicate contamination or salinity ingress.",
   },

@@ -171,7 +171,7 @@ function compareAnswer(snapshots: PreparedSnapshot[]): string {
   const lines = ["**Side-by-side**", ""];
   for (const s of snapshots) {
     lines.push(
-      `${formatSourceHeading(s)} — pH ${s.assessment.params[0].display}, turbidity ${s.assessment.params[1].display} NTU, TDS ${s.assessment.params[2].display} mg/L.`,
+      `${formatSourceHeading(s)} — pH ${s.assessment.params[0].display}, turbidity ${s.assessment.params[1].display} NTU, TDS ${s.assessment.params[2].display} ppm.`,
     );
   }
   const ranked = [...snapshots].sort((a, b) => b.assessment.score - a.assessment.score);
