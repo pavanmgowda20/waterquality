@@ -1,12 +1,11 @@
 # AquaSentinel
 
-Live water-quality dashboard for two IoT sensor kits, with an explainable
+Live water-quality dashboard for an IoT sensor kit, with an explainable
 safe/caution/unsafe classification, a treatment playbook, and a chatbot that
 explains every verdict.
 
-- **Dashboard** — pH, turbidity, TDS and temperature from both sources, with
-  sparklines, live updates over Supabase Realtime, and a quality score per
-  source.
+- **Dashboard** — pH, turbidity, TDS and temperature from your kit, with live
+  updates over Supabase Realtime and a quality score.
 - **Classification** — per-parameter checks against BIS 10500:2012
   desirable/permissible limits (WHO GDWQ as a secondary reference).
 - **Treatment plan** — prioritized, parameter-linked recommendations
@@ -28,8 +27,8 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. With no env vars the app starts in **demo mode**:
-two simulated sources (one healthy, one drifting into unsafe territory) update
-every 5 seconds so you can review the UI, classifier, treatment plan and chat.
+one simulated source updates every 5 seconds so you can review the UI,
+classifier, treatment plan and chat.
 
 ---
 
@@ -64,7 +63,7 @@ every 5 seconds so you can review the UI, classifier, treatment plan and chat.
    curl -X POST http://localhost:3000/api/ingest \
      -H "Content-Type: application/json" \
      -H "x-device-token: $INGEST_TOKEN" \
-     -d '{"source_id":"source-a","source_name":"River Intake",
+     -d '{"source_id":"source-a","source_name":"Your water",
           "ph":7.2,"turbidity":0.8,"tds":310,"temperature":24.5}'
    ```
 
@@ -87,8 +86,7 @@ Body:
 ```json
 {
   "source_id": "source-a",
-  "source_name": "River Intake",
-  "location": "Upstream · Site A",
+  "source_name": "Your water",
   "ph": 7.21,
   "turbidity": 0.84,
   "tds": 312,
@@ -120,7 +118,7 @@ void sendReading(float ph, float turbidity, float tds, float temperature) {
   if (WiFi.status() != WL_CONNECTED) return;
 
   String body = String("{\"source_id\":\"source-a\",")
-    + "\"source_name\":\"River Intake\",\"location\":\"Site A\","
+    + "\"source_name\":\"Your water\","
     + "\"ph\":" + String(ph, 2)
     + ",\"turbidity\":" + String(turbidity, 2)
     + ",\"tds\":" + String(tds, 0)
@@ -208,17 +206,16 @@ its `Assessment` output shape and swap the internals:
 
 ## The chatbot
 
-`POST /api/chat` receives the recent conversation plus a snapshot of both
-sources and builds a grounded system prompt from the live readings, the
+`POST /api/chat` receives the recent conversation plus a snapshot of the latest
+reading and builds a grounded system prompt from the live readings, the
 assessment and the treatment playbook.
 
 - With `OPENAI_API_KEY` set, it calls any OpenAI-compatible
   `/chat/completions` endpoint (`OPENAI_BASE_URL`, `OPENAI_MODEL`). Groq,
   Together, OpenRouter, Ollama and LM Studio all work.
 - Without a key it answers locally with the rules engine in
-  [`src/lib/water/assistant.ts`](src/lib/water/assistant.ts): explains why a
-  source was flagged, breaks down a parameter, compares sources, or expands the
-  treatment plan.
+  [`src/lib/water/assistant.ts`](src/lib/water/assistant.ts): explains why the
+  water was flagged, breaks down a parameter, or expands the treatment plan.
 - If the model call fails, it silently falls back to the local engine, so the
   panel never goes dead.
 
@@ -237,7 +234,7 @@ src/
     layout.tsx  page.tsx  globals.css
   components/
     Dashboard.tsx          # layout, alerts, empty/error states
-    SourceCard.tsx         # per-source metrics + sparklines
+    SourceCard.tsx         # single compact metrics card
     Recommendations.tsx    # treatment playbook
     ChatPanel.tsx          # assistant UI
   lib/

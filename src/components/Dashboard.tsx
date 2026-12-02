@@ -22,19 +22,22 @@ export default function Dashboard() {
   }, []);
 
   const snapshots = useMemo<DashboardSnapshot[]>(() => {
-    const source = sources[0];
-    if (!source) return [];
-    const series = history[source.id] ?? [];
-    const latest = series[series.length - 1];
-    if (!latest) return [];
-    return [
-      {
-        source,
-        latest,
-        history: series,
-        assessment: assessReading(latest),
-      },
-    ];
+    // One simple reading view: show whichever source has the newest sample.
+    let focus: DashboardSnapshot | null = null;
+    for (const source of sources) {
+      const series = history[source.id] ?? [];
+      const latest = series[series.length - 1];
+      if (!latest) continue;
+      if (!focus || Date.parse(latest.measured_at) > Date.parse(focus.latest.measured_at)) {
+        focus = {
+          source,
+          latest,
+          history: series,
+          assessment: assessReading(latest),
+        };
+      }
+    }
+    return focus ? [focus] : [];
   }, [sources, history]);
 
   const ask = useCallback((question: string) => {

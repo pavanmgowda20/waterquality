@@ -23,8 +23,7 @@ export async function GET() {
     },
     body: {
       source_id: "source-a",
-      source_name: "River Intake",
-      location: "Site A",
+      source_name: "Your water",
       ph: 7.21,
       turbidity: 0.84,
       tds: 312,
@@ -33,7 +32,7 @@ export async function GET() {
     },
     notes: [
       "source_id must be a stable slug; use the same one for every reading.",
-      "source_name and location are optional but create/update the source row.",
+      "source_name and location are optional; they only label the source row, which the dashboard does not display.",
       "measured_at is optional; the server timestamp is used when omitted.",
       "At least one of ph, turbidity, tds, temperature must be present.",
     ],

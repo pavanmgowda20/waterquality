@@ -56,14 +56,9 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 const profiles = [
   {
-    source: { id: "source-a", name: "River Intake", location: "Upstream · Site A" },
+    source: { id: "source-a", name: "Your water" },
     base: { ph: 7.22, turbidity: 0.68, tds: 312, temperature: 24.3 },
     vol: { ph: 0.03, turbidity: 0.08, tds: 5, temperature: 0.2 },
-  },
-  {
-    source: { id: "source-b", name: "Borewell", location: "Downstream · Site B" },
-    base: { ph: 8.58, turbidity: 3.0, tds: 1240, temperature: 27.8 },
-    vol: { ph: 0.05, turbidity: 0.4, tds: 15, temperature: 0.3 },
   },
 ];
 
