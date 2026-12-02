@@ -31,7 +31,7 @@ export function Recommendations({
         <div>
           <h2 className="text-sm font-semibold">Treatment plan</h2>
           <p className="mt-0.5 text-[11px] text-muted">
-            Generated from the latest sample from each source
+            Based on your latest sample
           </p>
         </div>
         <span className="rounded-full border border-white/10 bg-white/[0.03] px-2 py-0.5 text-[10px] text-slate-300">
@@ -39,7 +39,7 @@ export function Recommendations({
         </span>
       </div>
 
-      <div className="grid gap-6 p-5 lg:grid-cols-2">
+      <div className="grid gap-6 p-5">
         {snapshots.map((snapshot) => (
           <SourcePlaybook key={snapshot.source.id} snapshot={snapshot} onAsk={onAsk} />
         ))}
@@ -72,7 +72,7 @@ function SourcePlaybook({
       <div className="flex items-center gap-2">
         <StatusDot status={dotStatus(snapshot.assessment.level)} />
         <h3 className="truncate text-xs font-semibold tracking-wide">
-          {snapshot.source.name}
+          Recommended steps
         </h3>
         <span className="truncate text-[10px] text-muted">
           {snapshot.assessment.headline}
@@ -121,7 +121,7 @@ function SourcePlaybook({
 
       <button
         type="button"
-        onClick={() => onAsk(`Explain the treatment plan for ${snapshot.source.name}`)}
+        onClick={() => onAsk("Explain my treatment plan")}
         className="mt-3 text-[11px] font-medium text-aqua/90 transition-colors hover:text-aqua focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aqua/60"
       >
         Ask the assistant about this plan →

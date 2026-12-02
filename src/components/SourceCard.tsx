@@ -1,10 +1,8 @@
 "use client";
 
-import { Sparkline } from "@/components/Sparkline";
 import { ScoreRing } from "@/components/ScoreRing";
-import { StatusDot, StatusPill, statusColor } from "@/components/StatusPill";
+import { StatusDot, StatusPill } from "@/components/StatusPill";
 import { cn, timeAgo } from "@/lib/format";
-import type { ParameterKey } from "@/lib/types";
 import { levelColor } from "@/lib/water/assess";
 import type { DashboardSnapshot } from "@/lib/water/view";
 
@@ -15,7 +13,7 @@ interface SourceCardProps {
 }
 
 export function SourceCard({ snapshot, now, onAsk }: SourceCardProps) {
-  const { source, assessment, history } = snapshot;
+  const { assessment, history } = snapshot;
   const outOfRange = assessment.params.filter(
     (p) => p.status === "caution" || p.status === "unsafe",
   ).length;
@@ -25,24 +23,35 @@ export function SourceCard({ snapshot, now, onAsk }: SourceCardProps) {
     assessment.params.find((p) => p.status === "caution")?.note ??
     "";
 
-  const askQuestion = `Why is ${source.name} ${
-    assessment.level === "safe" ? "safe" : "flagged"
-  }?`;
+  const askQuestion =
+    assessment.level === "safe"
+      ? "Why is my water safe?"
+      : "Why is my water flagged?";
 
   return (
     <article className="panel overflow-hidden">
-      <div className="flex items-start justify-between gap-3 px-5 pt-5">
+      <div className="flex items-start justify-between gap-4 px-5 pb-4 pt-5">
         <div className="min-w-0">
-          <p className="label truncate">{source.location ?? "Sensor kit"}</p>
-          <h2 className="mt-1 truncate text-lg font-semibold tracking-tight">
-            {source.name}
-          </h2>
-          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusPill level={assessment.level} />
             <span className="text-[11px] text-muted">
               updated {timeAgo(assessment.measuredAt, now)}
             </span>
           </div>
+          <p
+            className={cn(
+              "mt-2.5 text-[12.5px] leading-relaxed",
+              assessment.level === "unsafe"
+                ? "text-rose-200/90"
+                : assessment.level === "caution"
+                  ? "text-amber-200/90"
+                  : "text-slate-400",
+            )}
+          >
+            {outOfRange === 0
+              ? "All readings are within the desirable range."
+              : `${outOfRange} of 4 readings need attention — ${topReason}`}
+          </p>
         </div>
         <ScoreRing
           score={assessment.score}
@@ -51,30 +60,27 @@ export function SourceCard({ snapshot, now, onAsk }: SourceCardProps) {
         />
       </div>
 
-      <p
-        className={cn(
-          "mt-3 px-5 text-[11.5px]",
-          assessment.level === "unsafe"
-            ? "text-rose-200/90"
-            : assessment.level === "caution"
-              ? "text-amber-200/90"
-              : "text-slate-400",
-        )}
-      >
-        {outOfRange === 0
-          ? "All monitored parameters are in the desirable range."
-          : `${outOfRange} of 4 parameters need attention — ${topReason}`}
-      </p>
-
-      <div className="grid grid-cols-2 gap-2.5 p-5 pt-4">
+      <div className="grid grid-cols-2 gap-2.5 px-5 pb-4 sm:grid-cols-4">
         {assessment.params.map((param) => (
-          <ParamTile
+          <div
             key={param.key}
-            param={param}
-            series={history
-              .map((reading) => reading[param.key as ParameterKey])
-              .filter((v): v is number => typeof v === "number" && Number.isFinite(v))}
-          />
+            className="rounded-xl border border-white/[0.05] bg-white/[0.015] px-3 py-2.5"
+            title={param.note || param.description}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="label">{param.label}</span>
+              <StatusDot status={param.status} />
+            </div>
+            <div className="mt-1.5 flex items-baseline gap-1">
+              <span className="font-mono text-[19px] font-semibold leading-none tabular-nums">
+                {param.display}
+              </span>
+              {param.unit ? (
+                <span className="text-[10px] text-muted">{param.unit}</span>
+              ) : null}
+            </div>
+            <p className="mt-1.5 truncate text-[9px] text-slate-500">{param.limitText}</p>
+          </div>
         ))}
       </div>
 
@@ -91,42 +97,5 @@ export function SourceCard({ snapshot, now, onAsk }: SourceCardProps) {
         </button>
       </div>
     </article>
-  );
-}
-
-function ParamTile({
-  param,
-  series,
-}: {
-  param: DashboardSnapshot["assessment"]["params"][number];
-  series: number[];
-}) {
-  return (
-    <div
-      className="rounded-xl border border-white/[0.05] bg-white/[0.015] px-3 py-2.5 transition-colors hover:border-white/10 hover:bg-white/[0.03]"
-      title={param.note || param.description}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="label">{param.label}</span>
-        <StatusDot status={param.status} />
-      </div>
-      <div className="mt-1 flex items-end justify-between gap-2">
-        <div className="flex items-baseline gap-1">
-          <span className="font-mono text-[19px] font-semibold leading-none tabular-nums">
-            {param.display}
-          </span>
-          {param.unit ? (
-            <span className="text-[10px] text-muted">{param.unit}</span>
-          ) : null}
-        </div>
-        <Sparkline
-          values={series}
-          color={statusColor(param.status)}
-          width={76}
-          height={26}
-        />
-      </div>
-      <p className="mt-1.5 truncate text-[9px] text-slate-500">{param.limitText}</p>
-    </div>
   );
 }

@@ -22,19 +22,19 @@ export default function Dashboard() {
   }, []);
 
   const snapshots = useMemo<DashboardSnapshot[]>(() => {
-    return sources
-      .map((source) => {
-        const series = history[source.id] ?? [];
-        const latest = series[series.length - 1];
-        if (!latest) return null;
-        return {
-          source,
-          latest,
-          history: series,
-          assessment: assessReading(latest),
-        };
-      })
-      .filter((snapshot): snapshot is DashboardSnapshot => snapshot !== null);
+    const source = sources[0];
+    if (!source) return [];
+    const series = history[source.id] ?? [];
+    const latest = series[series.length - 1];
+    if (!latest) return [];
+    return [
+      {
+        source,
+        latest,
+        history: series,
+        assessment: assessReading(latest),
+      },
+    ];
   }, [sources, history]);
 
   const ask = useCallback((question: string) => {
@@ -50,9 +50,7 @@ export default function Dashboard() {
   }, null);
 
   const unsafe = snapshots.filter((s) => s.assessment.level === "unsafe");
-  const irrigated = snapshots.length
-    ? snapshots.reduce((sum, s) => sum + s.history.length, 0)
-    : 0;
+  const samples = snapshots[0]?.history.length ?? 0;
 
   return (
     <div className="mx-auto max-w-[1560px] px-4 pb-8 pt-5 sm:px-6 lg:px-8">
@@ -66,7 +64,7 @@ export default function Dashboard() {
               AquaSentinel
             </h1>
             <p className="text-[11px] text-muted">
-              Live water quality · safe/unsafe classification · treatment guidance
+              Live water quality · updated automatically
             </p>
           </div>
         </div>
@@ -121,11 +119,9 @@ export default function Dashboard() {
         >
           <AlertIcon className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" />
           <div className="text-[12px] leading-relaxed text-rose-100/90">
-            <strong className="font-semibold">
-              {unsafe.map((s) => s.source.name).join(" and ")}
-            </strong>{" "}
-            {unsafe.length > 1 ? "are" : "is"} outside permissible drinking-water
-            limits right now. Review the treatment plan before use.
+            <strong className="font-semibold">Your water</strong> is outside
+            permissible drinking-water limits right now. Review the treatment plan
+            before use.
           </div>
         </div>
       ) : null}
@@ -133,12 +129,7 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px] xl:grid-rows-[auto_1fr]">
         <div className="min-w-0 xl:col-start-1 xl:row-start-1">
           {snapshots.length ? (
-            <div
-              className={cn(
-                "grid gap-6",
-                snapshots.length > 1 ? "lg:grid-cols-2" : "max-w-2xl",
-              )}
-            >
+            <div className="max-w-3xl">
               {snapshots.map((snapshot) => (
                 <SourceCard
                   key={snapshot.source.id}
@@ -180,8 +171,7 @@ export default function Dashboard() {
           sensors only — pathogens and heavy metals need lab testing.
         </p>
         <p>
-          {snapshots.length} source{snapshots.length === 1 ? "" : "s"} ·{" "}
-          {irrigated} samples buffered
+          {samples} sample{samples === 1 ? "" : "s"} buffered
         </p>
       </footer>
     </div>
@@ -255,24 +245,21 @@ function DemoBanner() {
 
 function SkeletonCards() {
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      {[0, 1].map((index) => (
-        <div key={index} className="panel animate-pulse p-5">
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-2">
-              <div className="h-2 w-24 rounded bg-white/10" />
-              <div className="h-4 w-32 rounded bg-white/10" />
-              <div className="h-3 w-20 rounded bg-white/5" />
-            </div>
-            <div className="h-[74px] w-[74px] rounded-full bg-white/5" />
+    <div className="max-w-3xl">
+      <div className="panel animate-pulse p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-3 w-28 rounded bg-white/10" />
+            <div className="h-3 w-52 rounded bg-white/5" />
           </div>
-          <div className="mt-6 grid grid-cols-2 gap-2.5">
-            {[0, 1, 2, 3].map((tile) => (
-              <div key={tile} className="h-[74px] rounded-xl bg-white/[0.03]" />
-            ))}
-          </div>
+          <div className="h-[74px] w-[74px] rounded-full bg-white/5" />
         </div>
-      ))}
+        <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {[0, 1, 2, 3].map((tile) => (
+            <div key={tile} className="h-[74px] rounded-xl bg-white/[0.03]" />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -302,7 +289,7 @@ function EmptyPanel() {
   const curl = `curl -X POST http://localhost:3000/api/ingest \\
   -H "Content-Type: application/json" \\
   -H "x-device-token: $INGEST_TOKEN" \\
-  -d '{"source_id":"source-a","source_name":"River Intake",
+  -d '{"source_id":"source-a","source_name":"Your water",
        "ph":7.2,"turbidity":0.8,"tds":310,"temperature":24.5}'`;
 
   return (

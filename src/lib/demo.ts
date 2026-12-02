@@ -1,7 +1,7 @@
 import type { Reading, Source } from "./types";
 
 /**
- * Demo mode is only a development aid. It simulates two kits with plausible
+ * Demo mode is only a development aid. It simulates one kit with plausible
  * dynamics so the dashboard, classifier and chatbot can be exercised before
  * the real hardware is wired up. Real readings always come from Supabase.
  */
@@ -21,29 +21,16 @@ interface Profile {
   source: Source;
   base: Values;
   vol: Values;
-  /** Source B drifts into unsafe territory for ~60 s in every 200 s. */
-  episode?: Partial<Values>;
 }
 
 const PROFILES: Profile[] = [
   {
     source: {
       id: "source-a",
-      name: "River Intake",
-      location: "Upstream · Site A",
+      name: "Your water",
     },
     base: { ph: 7.22, turbidity: 0.68, tds: 312, temperature: 24.3 },
     vol: { ph: 0.015, turbidity: 0.05, tds: 2.5, temperature: 0.12 },
-  },
-  {
-    source: {
-      id: "source-b",
-      name: "Borewell",
-      location: "Downstream · Site B",
-    },
-    base: { ph: 8.58, turbidity: 2.9, tds: 1240, temperature: 27.8 },
-    vol: { ph: 0.03, turbidity: 0.22, tds: 8, temperature: 0.2 },
-    episode: { ph: 0.45, turbidity: 4.3, tds: 110, temperature: 0.4 },
   },
 ];
 
@@ -60,11 +47,6 @@ function buildReading(
   measuredAt: string,
 ): Reading {
   const target: Values = { ...profile.base };
-  if (profile.episode && tick % 40 >= 28) {
-    for (const key of Object.keys(profile.episode) as (keyof Values)[]) {
-      target[key] += profile.episode[key] ?? 0;
-    }
-  }
 
   const last: Values = previous
     ? {

@@ -24,9 +24,7 @@ export function useReadings(): ReadingsResult {
   const [status, setStatus] = useState<ConnectionStatus>("connecting");
   const [error, setError] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
-  // Start part-way into the simulation cycle so the first unsafe episode
-  // (turbidity spike on source B) arrives shortly after the page loads.
-  const tickRef = useRef(26);
+  const tickRef = useRef(0);
 
   const refresh = useCallback(() => setRefreshKey((k) => k + 1), []);
 

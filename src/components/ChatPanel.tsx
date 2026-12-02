@@ -120,16 +120,12 @@ export function ChatPanel({ snapshots, pending, className }: ChatPanelProps) {
   }, [input]);
 
   const suggestions = useMemo(() => {
-    const first = snapshots[0]?.source.name;
-    const second = snapshots[1]?.source.name;
-    const flagged = snapshots.find((s) => s.assessment.level === "unsafe");
+    const flagged = snapshots.some((s) => s.assessment.level === "unsafe");
     return [
-      flagged
-        ? `Why is ${flagged.source.name} flagged?`
-        : `Why is ${first ?? "Source A"} safe?`,
-      "Compare both sources",
+      flagged ? "Why is my water flagged?" : "Why is my water safe?",
+      "Is it safe to drink?",
       "How do I reduce turbidity?",
-      second ? `Is ${second} safe to drink?` : "Which treatment should I use?",
+      "What treatment should I use?",
     ];
   }, [snapshots]);
 
@@ -156,7 +152,7 @@ export function ChatPanel({ snapshots, pending, className }: ChatPanelProps) {
             </span>
           </div>
           <p className="truncate text-[10px] text-muted">
-            Grounded in the latest readings from both kits
+            Grounded in your latest reading
           </p>
         </div>
       </header>
@@ -238,8 +234,7 @@ function EmptyState({
         </p>
         <p className="mt-1 text-[11.5px] leading-relaxed text-slate-400">
           I can explain a safe/unsafe classification, break down pH, turbidity and
-          TDS, compare the two sources, or turn the treatment plan into step-by-step
-          advice.
+          TDS, or turn the treatment plan into step-by-step advice.
         </p>
       </div>
       <div className="mt-3 space-y-2">

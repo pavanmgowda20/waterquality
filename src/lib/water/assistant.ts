@@ -21,7 +21,7 @@ export function prepareSnapshot(input: SnapshotInput): PreparedSnapshot {
 
 export const SYSTEM_PROMPT = `You are AquaSentinel, the water-quality assistant inside a live IoT monitoring dashboard.
 
-You are given the current readings from two sensor kits, a rule-based assessment, and a treatment playbook. Answer using only that context and general drinking-water knowledge.
+You are given the current reading from the sensor kit, a rule-based assessment, and a treatment playbook. Answer using only that context and general drinking-water knowledge.
 
 Rules:
 - Be specific: cite the actual numbers, their limits and the source name.
@@ -115,7 +115,7 @@ const DISCLAIMER = `_${MICRO_NOTE}_`;
 
 function formatSourceHeading(snapshot: PreparedSnapshot): string {
   const a = snapshot.assessment;
-  return `**${snapshot.source.name}** — ${a.headline} · sensor score ${a.score}/100`;
+  return `**Water quality** — ${a.headline} · sensor score ${a.score}/100`;
 }
 
 function explain(snapshot: PreparedSnapshot): string {
@@ -192,7 +192,7 @@ function parameterAnswer(snapshot: PreparedSnapshot, key: ParameterKey): string 
   const p = snapshot.assessment.params.find((x) => x.key === key)!;
   const unit = p.unit ? ` ${p.unit}` : "";
   const lines = [
-    `**${meta.label}**${unit ? ` (${meta.unit})` : ""} — ${snapshot.source.name}`,
+    `**${meta.label}**${unit ? ` (${meta.unit})` : ""}`,
     "",
     `Current reading: **${p.display}${unit}**. Guideline: ${meta.limitText}.`,
     "",
@@ -230,7 +230,7 @@ function overview(snapshots: PreparedSnapshot[]): string {
   }
   lines.push(
     "",
-    "I can explain why a source was flagged, walk through any parameter (pH, turbidity, TDS, temperature), compare the two sources, or lay out a treatment plan.",
+    "I can explain why the water was flagged, walk through any parameter (pH, turbidity, TDS, temperature), or lay out a treatment plan.",
     "",
     DISCLAIMER,
   );
@@ -266,21 +266,20 @@ export function answerLocally(question: string, snapshots: PreparedSnapshot[]): 
   const primary = selected[0];
 
   if (/^(hi|hello|hey|namaste|good (morning|evening))\b/.test(q)) {
-    return `Hello — I'm monitoring ${snapshots.map((s) => s.source.name).join(" and ")}.
+    return `Hello — I'm watching your water.
 
-Right now: ${snapshots.map((s) => `${s.source.name} is **${s.assessment.headline.toLowerCase()}** (${s.assessment.score}/100)`).join("; ")}.
+Right now it is **${primary.assessment.headline.toLowerCase()}** (${primary.assessment.score}/100).
 
-Ask me why a source was flagged, what a parameter means, or how to treat the water.`;
+Ask me why it was flagged, what a parameter means, or how to treat the water.`;
   }
 
   if (/\b(help|what can you|capabilit)/.test(q)) {
     return `I can:
-- Explain why a source was classified safe, caution or unsafe.
+- Explain why the water was classified safe, caution or unsafe.
 - Break down pH, turbidity, TDS and temperature against their limits.
 - Recommend treatment steps, ordered by priority.
-- Compare the two sources and suggest which to prefer.
 
-Try: "Why is Source B flagged?" or "How do I fix high turbidity?"`;
+Try: "Why is my water flagged?" or "How do I fix high turbidity?"`;
   }
 
   if (/\b(treat|fix|remed|solution|reduce|lower|improve|remove|filter|ro\b|reverse osmosis|chlorin|uv\b|boil|what should (i|we) do)\b/.test(q)) {
